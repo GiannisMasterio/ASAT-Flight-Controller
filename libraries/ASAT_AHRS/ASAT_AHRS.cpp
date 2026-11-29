@@ -6,12 +6,6 @@
 // (AHRS) που αναπαριστά τον προσανατολισμό του drone στον τρισδιάστατο χώρο χρησιμοποιώντας έναν πίνακα περιστροφής $3 \times 3$ αντί για απλές
 // γωνίες Euler (roll, pitch, yaw).
 
-ASAT_AHRS::ASAT_AHRS(){
-
-
-
-}
-
 bool ASAT_AHRS::ahrs_init() { // Κεντρικη συναρτηση για τη setup
     if (!ahrs_calibrate_gyro()) {
         return false; // Κουνήθηκε το drone, ξαναπροσπάθησε

@@ -1,4 +1,9 @@
 #include "Parameters.h"
+#include <ASAT_AttitudeControl/ASAT_AttitudeControl.h>        // Attitude control library
+#include <ASAT_AttitudeControl/ASAT_AttitudeControl_Multi.h>        // Attitude control library
+#include <ASAT_AttitudeControl/ASAT_PosControl.h>                   // Position control library
+#include <RC_Channel_Copter.h>                
+#include "ModeStabilize.cpp"
 
 class AsatCopter {
 
@@ -20,7 +25,7 @@ public:
     friend class _AutoTakeoff;
     
     AsatCopter(void);
-
+    
 private:    
     
     Parameters params;
@@ -29,4 +34,6 @@ private:
     RC_Channel *channel_yaw;
     RC_Channel *channel_pitch;
 
+    ASAT_AttitudeControl *attitude_control;
+    ASAT_PosControl *pos_control;
     };

@@ -23,6 +23,4 @@ class ASAT_AHRS {
      void ahrs_init_attitude();
      void ahrs_update(float dt);
 
-
-
 }
