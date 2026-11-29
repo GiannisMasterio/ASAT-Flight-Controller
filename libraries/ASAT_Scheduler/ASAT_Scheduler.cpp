@@ -1,28 +1,3 @@
-/*
-   This program is free software: you can redistribute it and/or modify
-   it under the terms of the GNU General Public License as published by
-   the Free Software Foundation, either version 3 of the License, or
-   (at your option) any later version.
-
-   This program is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-   GNU General Public License for more details.
-
-   You should have received a copy of the GNU General Public License
-   along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-
-/*
- *  main loop scheduler for ArduPilot
- *  Author: Andrew Tridgell, January 2013
- *
- */
-
-#include "AP_Scheduler_config.h"
-
-#if AP_SCHEDULER_ENABLED
-
 #include "ASAT_Scheduler.h"
 
 #include <AP_HAL/AP_HAL.h>
@@ -35,9 +10,6 @@
 #include <AP_HAL/SIMState.h>
 #include <AP_Vehicle/AP_Vehicle_Type.h>
 
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-#include <SITL/SITL.h>
-#endif
 #include <stdio.h>
 
 #if APM_BUILD_COPTER_OR_HELI || APM_BUILD_TYPE(APM_BUILD_ArduSub)
@@ -80,15 +52,7 @@ const AP_Param::GroupInfo AP_Scheduler::var_info[] = {
 // constructor
 AP_Scheduler::AP_Scheduler()
 {
-    if (_singleton) {
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-        AP_HAL::panic("Too many schedulers");
-#endif
-        return;
-    }
-    _singleton = this;
-
-    AP_Param::setup_object_defaults(this, var_info);
+    
 }
 
 /*
@@ -103,47 +67,7 @@ AP_Scheduler *AP_Scheduler::get_singleton()
 // initialise the scheduler
 void AP_Scheduler::init(const AP_Scheduler::Task *tasks, uint8_t num_tasks, uint32_t log_performance_bit)
 {
-    // grab the semaphore before we start anything
-    _rsem.take_blocking();
-
-    // only allow 50 to 2000 Hz
-    if (_loop_rate_hz < 50) {
-        _loop_rate_hz.set(50);
-    } else if (_loop_rate_hz > 2000) {
-        _loop_rate_hz.set(2000);
-    }
-    _last_loop_time_s = 1.0 / _loop_rate_hz;
-    // at least on SITL the lazy initialization of these gets called early
-    // make sure they reflect the current values of _loop_rate_hz
-    _loop_period_us = 1000000UL / _loop_rate_hz;
-    _loop_period_s = 1.0f / _loop_rate_hz;
-    _active_loop_rate_hz = _loop_rate_hz;
-
-    _vehicle_tasks = tasks;
-    _num_vehicle_tasks = num_tasks;
-
-#if AP_VEHICLE_ENABLED
-    AP_Vehicle* vehicle = AP::vehicle();
-    if (vehicle != nullptr) {
-        vehicle->get_common_scheduler_tasks(_common_tasks, _num_common_tasks);
-    }
-#endif
-
-    _num_tasks = _num_vehicle_tasks + _num_common_tasks;
-
-   _last_run = NEW_NOTHROW uint16_t[_num_tasks];
-    _tick_counter = 0;
-
-    // setup initial performance counters
-    perf_info.set_loop_rate(get_loop_rate_hz());
-    perf_info.reset();
-
-    if (_options & uint8_t(Options::RECORD_TASK_INFO)) {
-        perf_info.allocate_task_info(_num_tasks);
-    }
-
-    _log_performance_bit = log_performance_bit;
-
+    
     // sanity check the task lists to ensure the priorities are
     // never decrease
     uint8_t old = 0;
@@ -424,12 +348,10 @@ void AP_Scheduler::loop()
         
     _loop_timer_start_us = sample_time_us;
 
-#if AP_SIM_ENABLED && CONFIG_HAL_BOARD != HAL_BOARD_SITL
-    hal.simstate->update();
-#endif
+
 }
 
-#if HAL_LOGGING_ENABLED
+
 void AP_Scheduler::update_logging()
 {
     if (debug_flags()) {
@@ -545,14 +467,3 @@ void AP_Scheduler::task_info(ExpandingString &str)
         ti->print(task_name, total_time, str);
     }
 }
-
-namespace AP {
-
-AP_Scheduler &scheduler()
-{
-    return *AP_Scheduler::get_singleton();
-}
-
-};
-
-#endif  // AP_SCHEDULER_ENABLED
