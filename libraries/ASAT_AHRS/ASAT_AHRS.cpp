@@ -1,7 +1,12 @@
 #include "ASAT_AHRS.h"
+#include <ASAT_GPS/ASAT_GPS.h>
+#include <ASAT_Baro/ASAT_Baro.h>
+
+// Το DCM (Direction Cosine Matrix) — στα ελληνικά Πίνακας Κατευθυντήριων Συνημιτόνων — είναι ένας αλγόριθμος εκτίμησης στάσης
+// (AHRS) που αναπαριστά τον προσανατολισμό του drone στον τρισδιάστατο χώρο χρησιμοποιώντας έναν πίνακα περιστροφής $3 \times 3$ αντί για απλές
+// γωνίες Euler (roll, pitch, yaw).
 
 ASAT_AHRS::ASAT_AHRS(){
-
 
 
 
@@ -72,13 +77,11 @@ bool ASAT_AHRS::ahrs_calibrate_gyro() {
    this->gyro_bias_x = mean_x;
    this->gyro_bias_y = mean_y;
    this->gyro_bias_z = mean_z; 
-
-
-
    return true;
 }
 
 void ASAT_AHRS::ahrs_init_attitude() {
+
     float sum_ax = 0.0f, sum_ay = 0.0f, sum_az = 0.0f;
     const int samples = 100; // 100 δείγματα αρκούν για να φύγει ο θόρυβος
 
@@ -100,4 +103,38 @@ void ASAT_AHRS::ahrs_init_attitude() {
     this->roll  = atan2f(avg_ay, avg_az);
     this->pitch = atan2f(-avg_ax, sqrtf(avg_ay * avg_ay + avg_az * avg_az));
     this->yaw   = 0.0f; // Χωρίς compass, το οριζω 0
+}
+
+void ASAT_AHRS::ahrs_update(float dt) {
+
+    float gx, gy, gz, ax, ay, az;
+    imu_get_scaled_data(&gx, &gy, &gz, &ax, &ay, &az); // pairnw tis taxythtes apo IMU / ACCELEROMETER
+
+    // We remove calibration bias (μονάδες: rad/s)
+    gx -= this->gyro_bias_x;
+    gy -= this->gyro_bias_y;
+    gz -= this->gyro_bias_z;
+
+    // Integrate to get roll pitch
+    float gyro_roll  = this->roll  + gx * dt;
+    float gyro_pitch = this->pitch + gy * dt;
+    this->yaw       += gz * dt; // Χωρίς πυξίδα, το Yaw βασίζεται μόνο στο gyro
+    
+    float accel_mag = sqrtf(ax*ax + ay*ay + az*az);
+    bool accel_valid = (accel_mag > (gravity - gravity_clemency) && accel_mag < (gravity + gravity_clemency));
+
+    if (accel_valid) {
+         float accel_roll  = atan2f(ay, az);                    
+         float accel_pitch = atan2f(-ax, sqrtf(ay * ay + az * az));
+
+         // Complementary Filter - Kanw update tis gwnies proneyshs
+         const float alpha = 0.98f;
+         this->roll  = alpha * gyro_roll  + (1.0f - alpha) * accel_roll;
+         this->pitch = alpha * gyro_pitch + (1.0f - alpha) * accel_pitch;
+    } else {
+        // Απότομη επιτάχυνση/κραδασμός: αγνοούμε προσωρινά το accelerometer
+        this->roll  = gyro_roll;
+        this->pitch = gyro_pitch;
+    }
+    
 }

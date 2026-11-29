@@ -1,0 +1,11 @@
+#include <AP_InertialSensor/AP_InertialSensor.h>
+
+void imu_get_scaled_data(float* gx, float* gy, float* gz, float* ax, float* ay, float* az) {
+    const AP_InertialSensor &ins = AP::ins();
+
+    Vector3f gyro  = ins.get_gyro();  // Έτοιμο σε rad/s
+    Vector3f accel = ins.get_accel(); // Έτοιμο σε m/s^2
+
+    *gx = gyro.x;  *gy = gyro.y;  *gz = gyro.z;
+    *ax = accel.x; *ay = accel.y; *az = accel.z;
+}
