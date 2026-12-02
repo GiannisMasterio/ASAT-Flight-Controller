@@ -12,8 +12,6 @@ public:
   
 protected:
 
-
-
 Parameters &params;
 
 ASAT_PosControl *&pos_control;

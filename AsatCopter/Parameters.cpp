@@ -1,20 +1,8 @@
 #include "Parameters.h"
 
-class Parameters{
+Parameters::Parameters(){
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-};
+    
+}

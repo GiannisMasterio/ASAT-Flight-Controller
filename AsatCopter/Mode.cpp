@@ -31,9 +31,9 @@ float Mode::get_pilot_desired_throttle() const
     // calculate normalised throttle input
     float throttle_in;
     if (throttle_control < mid_stick) {
-        throttle_in = ((float)throttle_control)*0.5f/(float)mid_stick;
+        throttle_in = (static_cast<float>(throttle_control))*0.5f/static_cast<float>(mid_stick);
     } else {
-        throttle_in = 0.5f + ((float)(throttle_control-mid_stick)) * 0.5f / (float)(1000-mid_stick);
+        throttle_in = 0.5f + ((static_cast<float>(throttle_control-mid_stick))) * 0.5f / (static_cast<float>(1000-mid_stick));
     }
 
     const float thr_mid = throttle_hover();
