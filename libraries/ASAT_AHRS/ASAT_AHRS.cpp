@@ -22,13 +22,12 @@ bool ASAT_AHRS::ahrs_calibrate_gyro() {
     float sum_sq_x = 0.0f, sum_sq_y = 0.0f, sum_sq_z = 0.0f;
 
     const int samples = 500; // θα παιρνουμε 500 δειγματα για αρχη
-    
-    
+
     const float max_variance = 0.0005f;  // αντιστοιχεί σε τυπική απόκλιση ~0.022 rad/s (~1.3 deg/s)
     // Μέγιστο λογικό bias για υγιές γυροσκόπιο (~8.6 deg/s)
     const float max_bias = 0.15f;
     
-    for(int uint8_t i=0; i<samples; i++){
+    for(int i=0; i<samples; i++){
            float gx, gy, gz, ax, ay, az;
            imu_get_scaled_data(&gx, &gy, &gz, &ax, &ay, &az);
 
@@ -100,7 +99,17 @@ void ASAT_AHRS::ahrs_init_attitude() {
     this->yaw   = 0.0f; // Χωρίς compass, το οριζω 0
 }
 
-void ASAT_AHRS::ahrs_update(float dt) {
+void ASAT_AHRS::update() {
+
+	uint32_t current_time_us= AP_HAL::micros();
+
+    if (last_update_us == 0) {
+        last_update_us = current_time_us;
+		return; // 1st update, no dt yet
+    }
+
+	float dt = (current_time_us - last_update_us) * 1e-6f; // μετατροπή σε δευτερόλεπτα
+	last_update_us = current_time_us;
 
     float gx, gy, gz, ax, ay, az;
     imu_get_scaled_data(&gx, &gy, &gz, &ax, &ay, &az); // pairnw tis taxythtes apo IMU / ACCELEROMETER

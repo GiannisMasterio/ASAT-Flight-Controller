@@ -1,4 +1,7 @@
+#pragma once
+
 #include <AP_InertialSensor/AP_InertialSensor.h>
+#include <AP_Math/AP_Math.h>
 
 void imu_get_scaled_data(float* gx, float* gy, float* gz, float* ax, float* ay, float* az) {
     const AP_InertialSensor &ins = AP::ins();

@@ -21,6 +21,9 @@ class ASAT_AHRS {
      bool ahrs_calibrate_gyro();
      void ahrs_init();
      void ahrs_init_attitude();
-     void ahrs_update(float dt);
+     void update();
+
+   private:
+	uint32_t last_update_us = 0;
 
 }

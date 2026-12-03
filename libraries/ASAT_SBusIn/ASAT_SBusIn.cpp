@@ -78,13 +78,13 @@ void ASAT_SBusIn::convert_to_pwm(uint16_t *channels, uint32_t *pwm) {
 
 void ASAT_SBusIn::fill_rc_channels(uint32_t* pwm) {
 
-        ASAT_RC_Channel roll_channel = rc_channels->get_roll_channel();
-        ASAT_RC_Channel pitch_channel = rc_channels->get_pitch_channel();
-        ASAT_RC_Channel yaw_channel = rc_channels->get_yaw_channel();
-        ASAT_RC_Channel throttle_channel = rc_channels->get_throttle_channel();
+        ASAT_RC_Channel& roll_channel = rc_channels->get_roll_channel();
+        ASAT_RC_Channel& pitch_channel = rc_channels->get_pitch_channel();
+        ASAT_RC_Channel& yaw_channel = rc_channels->get_yaw_channel();
+        ASAT_RC_Channel& throttle_channel = rc_channels->get_throttle_channel();
 
-		rc_channels->get_roll_channel().set_pwm(pwm[0]);
-		rc_channels->get_pitch_channel().set_pwm(pwm[1]);
-		rc_channels->get_yaw_channel().set_pwm(pwm[2]);
-		rc_channels->get_throttle_channel().set_pwm(pwm[3]);
+		roll_channel.set_pwm(pwm[0]);
+		pitch_channel.set_pwm(pwm[1]);
+		yaw_channel.set_pwm(pwm[2]);
+		throttle_channel.set_pwm(pwm[3]);
 }

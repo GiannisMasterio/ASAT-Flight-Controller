@@ -43,10 +43,10 @@ class ASAT_RC_Channels {
 	 ASAT_RC_Channel yaw_channel;
 	 ASAT_RC_Channel throttle_channel;
 
-	 ASAT_RC_Channel get_roll_channel() const;
-	 ASAT_RC_Channel get_pitch_channel() const;
-	 ASAT_RC_Channel get_yaw_channel() const;
-	 ASAT_RC_Channel get_throttle_channel() const;
+	 ASAT_RC_Channel& get_roll_channel();
+	 ASAT_RC_Channel& get_pitch_channel();
+	 ASAT_RC_Channel& get_yaw_channel();
+	 ASAT_RC_Channel& get_throttle_channel();
 
 	 void normalize_channels(); // normalizes the channels to a range of 0 to 1.0
  public:

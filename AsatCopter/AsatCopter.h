@@ -39,8 +39,9 @@ private:
 
 	bool initialised = false;
 
+    void setup();
 	void init(void);
-
+    void loop();
     ASAT_Scheduler scheduler;
     ASAT_Motors    motors;
     ASAT_SBusIn    sbus;

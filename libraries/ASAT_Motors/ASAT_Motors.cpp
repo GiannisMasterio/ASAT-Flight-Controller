@@ -6,7 +6,7 @@
 void ASAT_Motors::init() {
 	hal.rcout->init();
 	for (uint8_t i = 0; i < 4; i++) {
-		hal.rcout->enable(i);
+		hal.rcout->enable_ch(i);
 	}
 	hal.rcout->set_freq(0x0F, 400);
 	set_armed(false);
