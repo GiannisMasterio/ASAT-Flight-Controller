@@ -62,6 +62,7 @@ void ASAT_SBusIn::update()
             byteIndex = 0;
             sbus_decode(sbusDataBuffer); // decode sbus data from the buffer and store it in the channels array
             convert_to_pwm(channels, pwm);
+			fill_rc_channels(pwm); // fill the rc_channels with the pwm values
         }
 
     }
@@ -73,4 +74,17 @@ void ASAT_SBusIn::convert_to_pwm(uint16_t *channels, uint32_t *pwm) {
         int32_t val = 1000 + (static_cast<int32_t>(channels[i]) - 172) * 1000 / (1811 - 172);
         pwm[i] = (static_cast<uint32_t>(constrain_int32(val, 800, 2200)));
     }
+}
+
+void ASAT_SBusIn::fill_rc_channels(uint32_t* pwm) {
+
+        ASAT_RC_Channel roll_channel = rc_channels->get_roll_channel();
+        ASAT_RC_Channel pitch_channel = rc_channels->get_pitch_channel();
+        ASAT_RC_Channel yaw_channel = rc_channels->get_yaw_channel();
+        ASAT_RC_Channel throttle_channel = rc_channels->get_throttle_channel();
+
+		rc_channels->get_roll_channel().set_pwm(pwm[0]);
+		rc_channels->get_pitch_channel().set_pwm(pwm[1]);
+		rc_channels->get_yaw_channel().set_pwm(pwm[2]);
+		rc_channels->get_throttle_channel().set_pwm(pwm[3]);
 }

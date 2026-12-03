@@ -13,27 +13,27 @@ void ASAT_Motors::init() {
 }
 
 void ASAT_Motors::update() {
-	if (!_armed || _spool_state == SpoolState::SHUT_DOWN) {
+	if (!_armed || _motor_state == MotorState::SHUT_DOWN) {
 		for (uint8_t i = 0; i < 4; i++) {
 			_motor_out[i] = 0.0f;
 		}
 	}
-	else if (_spool_state == SpoolState::GROUND_IDLE) {
+	else if (_motor_state == MotorState::GROUND_IDLE) {
 		for (uint8_t i = 0; i < 4; i++) {
-			_motor_out[i] = SPIN_ARM;
+			_motor_out[i] = SPIN_ARM; // παράμετρος που καθορίζει πόσο γρήγορα θα περιστρέφονται οι κινητήρες αμέσως μετά το ARM
 		}
 	}
 	else {
 		mix_quad_x();
 	}
 
-	write_pwm();
+	write_pwm(); // σε καθε περιπτωση, γράφω τα pwm outputs στους κινητήρες - οποια κιαν ειναι αυτα
 }
 
 void ASAT_Motors::set_armed(bool armed) {
 	    _armed = armed;
 		if (!_armed) {
-			_spool_state = SpoolState::SHUT_DOWN;
+			_motor_state = MotorState::SHUT_DOWN;
 			for (uint8_t i = 0; i < 4; i++) { // mhdenizw ta pwm outputs
 				_motor_out[i] = 0.0f;
 			}
@@ -49,7 +49,7 @@ void ASAT_Motors::write_pwm() {
 
 	for (uint8_t i = 0; i < 4; i++) {
 		float pwm = map_float(_motor_out[i], 0.0f, 1.0f, PWM_MIN, PWM_MAX);
-		hal.rcout->write(i, pwm);
+		hal.rcout->write(i, pwm); // grafw sta logical channels 0 -3 ta pwm outputs pou exw ypologisei
 	}
 }
 
@@ -62,5 +62,5 @@ void ASAT_Motors::set_yaw(float yaw) { _yaw_in = yaw; }
 void ASAT_Motors::set_throttle(float throttle) { _throttle_in = throttle; }
 
 MotorState ASAT_Motors::get_motor_state(void) const {
-	return _spool_state;
+	return _motor_state;
 }

@@ -1,4 +1,6 @@
-class KatapodPID {
+#include "ASAT_AutoControl.h"
+
+class KatapodPID: public AutoControl {
 public:
     KatapodPID();
     double update(double target, double position, double vel, double int_limit, double dt);

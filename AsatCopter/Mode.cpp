@@ -3,6 +3,9 @@
 // get_pilot_desired_angle - transform pilot's roll or pitch input into a desired lean angle
 // returns desired angle in radians
 
+
+// ayta einai copy pasted apla gia thn wra
+
 void Mode::get_pilot_desired_lean_angles_rad(float &roll_out_rad, float &pitch_out_rad, float angle_max_rad, float angle_limit_rad) const
 {
     // throttle failsafe check

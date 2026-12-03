@@ -30,7 +30,7 @@ private:
     void write_pwm();
 
     bool _armed = false;
-    SpoolState _spool_state = SpoolState::SHUT_DOWN;
+    MotorState _motor_state = MotorState::SHUT_DOWN;
 
     float _roll_in = 0.0f;
     float _pitch_in = 0.0f;
@@ -39,8 +39,8 @@ private:
 
     float _motor_out[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
-    static constexpr float SPIN_ARM = 0.05f;
-    static constexpr float SPIN_MIN = 0.10f;
+	static constexpr float SPIN_ARM = 0.05f; // αυτο το ποσοστό είναι το ελάχιστο που χρειάζεται για να ξεκινήσει να γυρίζει η προπέλα
+    static constexpr float SPIN_MIN = 0.10f; // αυτό είναι το ελάχιστο ποσοστό που θα στείλω στους κινητήρες όταν είμαι armed αλλά δεν έχω throttle
 };
     
 };
