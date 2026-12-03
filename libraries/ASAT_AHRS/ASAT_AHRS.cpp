@@ -5,10 +5,11 @@
 // Το DCM (Direction Cosine Matrix) — στα ελληνικά Πίνακας Κατευθυντήριων Συνημιτόνων — είναι ένας αλγόριθμος εκτίμησης στάσης
 // (AHRS) που αναπαριστά τον προσανατολισμό του drone στον τρισδιάστατο χώρο χρησιμοποιώντας έναν πίνακα περιστροφής $3 \times 3$ αντί για απλές
 // γωνίες Euler (roll, pitch, yaw).
+// μεχρι στιγμης δε χρησιμοποειται
 
 bool ASAT_AHRS::ahrs_init() { // Κεντρικη συναρτηση για τη setup
     if (!ahrs_calibrate_gyro()) {
-        return false; // Κουνήθηκε το drone, ξαναπροσπάθησε
+		return false; // Try again because drone is moving or gyro is faulty
     }
     
     ahrs_init_attitude(); // Calculate initial Roll/Pitch from Accel
@@ -22,12 +23,12 @@ bool ASAT_AHRS::ahrs_calibrate_gyro() {
 
     const int samples = 500; // θα παιρνουμε 500 δειγματα για αρχη
     
-    // max_variance = 0.0005f αντιστοιχεί σε τυπική απόκλιση ~0.022 rad/s (~1.3 deg/s)
-    const float max_variance = 0.0005f; 
+    
+    const float max_variance = 0.0005f;  // αντιστοιχεί σε τυπική απόκλιση ~0.022 rad/s (~1.3 deg/s)
     // Μέγιστο λογικό bias για υγιές γυροσκόπιο (~8.6 deg/s)
     const float max_bias = 0.15f;
     
-    for(int i=0; i<samples; i++){
+    for(int uint8_t i=0; i<samples; i++){
            float gx, gy, gz, ax, ay, az;
            imu_get_scaled_data(&gx, &gy, &gz, &ax, &ay, &az);
 

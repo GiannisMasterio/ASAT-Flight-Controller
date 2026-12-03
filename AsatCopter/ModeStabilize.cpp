@@ -10,7 +10,7 @@ class ModeStabilize {
 
  private:
   MotorState motor_current_state = MotorState::SHUT_DOWN;
-  ASAT_AttitudeControl_Multi& attitude_control;
+  ASAT_AttitudeControl& attitude_control;
   
  public:
  

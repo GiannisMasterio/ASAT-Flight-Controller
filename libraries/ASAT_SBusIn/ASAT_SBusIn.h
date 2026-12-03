@@ -8,7 +8,6 @@
 class ASAT_SBusIn {
 
 public:
-    ASAT_SBusIn(void);
     void sbus_decode(uint8_t* sbus_data_buffer);
 	void update(void);
 

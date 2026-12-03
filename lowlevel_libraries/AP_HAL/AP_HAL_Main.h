@@ -31,7 +31,7 @@
         return 0; \
     } \
     }
-
+ // edw orizetai to makro gia na kalesoume to run kai na perasoume ta callbacks
 #define AP_HAL_MAIN_CALLBACKS(CALLBACKS) extern "C" { \
     int AP_MAIN(int argc, char* const argv[]); \
     int AP_MAIN(int argc, char* const argv[]) { \

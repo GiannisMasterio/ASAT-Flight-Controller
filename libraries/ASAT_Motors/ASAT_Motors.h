@@ -1,13 +1,46 @@
 #pragma once
 
-#include "AP_Motors_config.h"
+#include <AP_HAL/AP_HAL.h>
+#include <AP_Math/AP_Math.h>
 
-#include "AP_Motors_Class.h"
-#include "AP_MotorsMulticopter.h"
-#include "AP_MotorsMatrix.h"
+extern const AP_HAL::HAL& hal;
 
-#include "AP_MotorsHeli_Single.h"
-#include "AP_MotorsHeli_Dual.h"
-#include "AP_MotorsHeli_Quad.h"
+#define PWM_MIN 1130
+#define PWM_MAX 2000
 
-#include "AP_MotorsMatrix_Scripting_Dynamic.h"
+// ASAT MOTORS IS RESPONSIBLE FOR THE MOTOR OUTPUTS AND THE MOTOR CONTROL ALGORITHMS
+
+enum class MotorState {
+	SHUT_DOWN,          // Disarmed
+	GROUND_IDLE,        // Armed alla 0 throttle
+	THROTTLE_UNLIMITED  // Flight
+};
+
+class ASAT_Motors {
+
+public:
+    ASAT_Motors(void) {};
+	void init(void);
+	void update(void);
+	void set_armed(bool armed);
+	MotorState get_motor_state(void) const;
+
+private:
+    void mix_quad_x();
+    void write_pwm();
+
+    bool _armed = false;
+    SpoolState _spool_state = SpoolState::SHUT_DOWN;
+
+    float _roll_in = 0.0f;
+    float _pitch_in = 0.0f;
+    float _yaw_in = 0.0f;
+    float _throttle_in = 0.0f;
+
+    float _motor_out[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+    static constexpr float SPIN_ARM = 0.05f;
+    static constexpr float SPIN_MIN = 0.10f;
+};
+    
+};
