@@ -4,11 +4,10 @@
 #include <RC_Channel_Copter.h>    
 #include <ASAT_AHRS/ASAT_AHRS.h>       
 
+// PARENT CLASS APO THN OPOIA OLA TA FLIGHT MODES TOU DRONE THE KANOYNE INHERIT
+
 class Mode {
 
-
-public: 
-  
 protected:
 
 Parameters &params;

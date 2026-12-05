@@ -5,19 +5,24 @@ AsatCopter asatcopter;
 
 AsatCopter::AsatCopter(void) {}
 
-void AsatCopter::init(void) {
+void AsatCopter::setup(void) {
 
-	esc_telem.init(); // Initialize the ESC telemetry
-	battery.init(); // initialise battery monitor
+	scheduler.init();
+
+	gps.init(); // arxikopoihsh gps
+
+	startup_INS_ground(); // ahrs initialization - gyro - accelerometer - magnetometer
+
+	motors.init(); // στελνω MIN THROTTLE
+
+	battery.init(); // for power Module of pixhawk 6X
+
 	barometer.init(); // initialise barometer
-
-	barometer.set_log_baro_bit(MASK_LOG_IMU); // read Baro pressure at ground
 	barometer.calibrate(); 
-
-	gps.init();
-	startup_INS_ground();
-
-	motors->output_min();
+    
+	sbus.init();
+    
+	notifier.init();
 
 	initialised = true;
 }
@@ -26,20 +31,19 @@ void AsatCopter::loop() {
 	scheduler.loop(); // Από εδώ ξεκινούν όλα: fast_loop, PIDs, motors!
 }
 
+void AsatCopter::startup_INS_ground()
+{
+	ins.init(scheduler.get_loop_rate_hz()); // Warm up and calibrate gyro offsets
+	ahrs.init(); // initialise ahrs (may push imu calibration into the mpu6000 if using that device).
+	ahrs.reset(); // reset ahrs including gyro bias
+}
+
 void AsatCopter::read_AHRS(void)
 {
 	ahrs.update(true);
 }
 
-void AsatCopter::startup_INS_ground()
-{
-	
-	ahrs.init(); // initialise ahrs (may push imu calibration into the mpu6000 if using that device).
 
-	ins.init(scheduler.get_loop_rate_hz()); // Warm up and calibrate gyro offsets
-
-	ahrs.reset(); // reset ahrs including gyro bias
-}
 
 AP_HAL_MAIN_CALLBACKS(&asatcopter); 
 

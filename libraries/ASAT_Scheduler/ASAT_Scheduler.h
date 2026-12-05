@@ -35,7 +35,7 @@ public:
         uint32_t now = micros_fn();
         for(int uint8_t i=0; i<num_tasks; i++){
            uint32_t dt = now - tasks[i].last_run_us;
-           if(dt>tasks[i].last_run_us &&  tasks[i].max_time_us <= time_available_us){
+           if(dt>=tasks[i].last_run_us &&  tasks[i].max_time_us <= time_available_us){
                 uint32_t start_time = micros_fn();
 
                 tasks[i].function();

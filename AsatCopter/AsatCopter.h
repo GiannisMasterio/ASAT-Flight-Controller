@@ -7,26 +7,33 @@
 
 #include "ModeStabilize.cpp"
 
+#include "ASAT_Scheduler.h"
 #include <AP_HAL/AP_HAL.h>
 
 #include <ASAT_Motors/ASAT_Motors.h>    
 #include <ASAT_AHRS.h>
 #include <ASAT_Scheduler.h>
 #include <ASAT_SBusIn.h>
+#include <AP_Baro.h>
+#include <AP_GPS.h>
+#include <AP_BattMonitor.h>
+#include <AP_Notify.h> // led / buzzer
+#include <AP_Filesystem.h> // for logging
+
 
 class AsatCopter : public AP_HAL::HAL::Callbacks {
 
 public:
 
     friend class Parameters;
-    friend class AutoTune; // what this does?
-    friend class ModeAltHold;
 
-    
     AsatCopter(void);
 
 private:   
     
+    void setup();
+    void loop();
+
     Parameters params;
 
     RC_Channel *channel_roll;
@@ -37,14 +44,18 @@ private:
     ASAT_AttitudeControl *attitude_control;
     ASAT_PosControl *pos_control;
 
-	bool initialised = false;
+	bool system_initialised = false;
 
-    void setup();
-	void init(void);
-    void loop();
+    // ayta einai ownerships ayths ths klashs
+    // de theloyme genika na kanoyme heap allocations gia na mh dhmioyrghsoyme fragmentation se periptwsh poy de kanoyme delete
+
     ASAT_Scheduler scheduler;
     ASAT_Motors    motors;
     ASAT_SBusIn    sbus;
     ASAT_AHRS      ahrs;
+    AP_Baro barometer;
+    AP_GPS gps;
+    AP_BattMonitor battery;
+    AP_Notify notifier; 
 
     };
