@@ -15,7 +15,7 @@ class AutoPilot {
 
  public:
 
-
+    AutoPilot();    
 
 
 

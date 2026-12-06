@@ -36,9 +36,7 @@ void ASAT_Motors::set_armed(bool armed) {
 	    _armed = armed;
 		if (!_armed) {
 			_motor_state = MotorState::SHUT_DOWN;
-			for (uint8_t i = 0; i < 4; i++) { // mhdenizw ta pwm outputs
-				_motor_out[i] = 0.0f;
-			}
+			output_min();
 		}
 }
 

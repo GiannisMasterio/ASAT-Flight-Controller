@@ -27,6 +27,11 @@ public:
 	void set_armed(bool armed);
 	MotorState get_motor_state(void) const;
 
+    void set_roll(float roll);
+    void set_pitch(float pitch);
+    void set_yaw(float yaw);
+    void set_throttle(float throttle);
+
 private:
     void mix_quad_x();
     void write_pwm();

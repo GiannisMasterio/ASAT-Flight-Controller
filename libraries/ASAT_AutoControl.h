@@ -7,13 +7,9 @@
 class GenericController {
 public:
 
-    virtual ~Controller() = default;
+    virtual ~GenericController() = default;
     virtual double update(double target, double position, double vel, double dt) = 0;
-    virtual void reset();
+    virtual void reset() = 0;
 
 };
-
-
-
-
 
