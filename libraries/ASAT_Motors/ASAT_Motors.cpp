@@ -44,7 +44,10 @@ void ASAT_Motors::set_armed(bool armed) {
 
 void ASAT_Motors::mix_quad_x() {
 
-// katapodhs
+	_motor_out[0] = (_throttle_in + _roll_in + _pitch_in + _yaw_in)/4; //FR
+	_motor_out[1] = (_throttle_in - _roll_in + _pitch_in - _yaw_in)/4; //FL
+	_motor_out[2] = (_throttle_in + _roll_in - _pitch_in - _yaw_in)/4; //BR
+	_motor_out[3] = (_throttle_in - _roll_in - _pitch_in + _yaw_in)/4; //BL
 }
 
 void ASAT_Motors::write_pwm() {

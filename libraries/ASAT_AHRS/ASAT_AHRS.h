@@ -14,16 +14,22 @@ const float gravity_clemency = 1.5f;
 class ASAT_AHRS {
 
    public:
-     float gyro_bias_x = 0.0f, gyro_bias_y = 0.0f, gyro_bias_z = 0.0f; // polwseis poy prokyptoyn apto arxiko calibration
-    
-     
+      
      bool ahrs_calibrate_gyro();
      void ahrs_init();
      void ahrs_init_attitude();
      void update();
+     
+     float get_roll() const { return roll; }
+     float get_pitch() const { return pitch; }
+     float get_yaw() const { return yaw; }
 
    private:
-   float roll = 0.0f, pitch = 0.0f, yaw = 0.0f;
+    ASAT_AHRS() : roll(0.0f), pitch(0.0f), yaw(0.0f), last_update_us(0) {}
+    
+    float gyro_bias_x = 0.0f, gyro_bias_y = 0.0f, gyro_bias_z = 0.0f; // polwseis poy prokyptoyn apto arxiko calibration
+    float roll = 0.0f, pitch = 0.0f, yaw = 0.0f;
+
 	uint32_t last_update_us = 0;
 
 }
