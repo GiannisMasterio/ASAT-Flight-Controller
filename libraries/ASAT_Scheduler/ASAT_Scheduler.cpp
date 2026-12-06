@@ -12,71 +12,30 @@
 
 #include <stdio.h>
 
-#if APM_BUILD_COPTER_OR_HELI || APM_BUILD_TYPE(APM_BUILD_ArduSub)
 #define SCHEDULER_DEFAULT_LOOP_RATE 400
-#else
-#define SCHEDULER_DEFAULT_LOOP_RATE  50
-#endif
 
 #define debug(level, fmt, args...)   do { if ((level) <= _debug.get()) { hal.console->printf(fmt, ##args); }} while (0)
 
 extern const AP_HAL::HAL& hal;
 
-const AP_Param::GroupInfo AP_Scheduler::var_info[] = {
-    // @Param: DEBUG
-    // @DisplayName: Scheduler debug level
-    // @Description: Set to non-zero to enable scheduler debug messages. When set to show "Slips" the scheduler will display a message whenever a scheduled task is delayed due to too much CPU load. When set to ShowOverruns the scheduled will display a message whenever a task takes longer than the limit promised in the task table.
-    // @Values: 0:Disabled,2:ShowSlips,3:ShowOverruns
-    // @User: Advanced
-    AP_GROUPINFO("DEBUG",    0, AP_Scheduler, _debug, 0),
-
-    // @Param: LOOP_RATE
-    // @DisplayName: Scheduling main loop rate
-    // @Description: This controls the rate of the main control loop in Hz. This should only be changed by developers. This only takes effect on restart. Values over 400 are considered highly experimental.
-    // @Range: 50 400
-    // @RebootRequired: True
-    // @Units: Hz
-    // @User: Advanced
-    AP_GROUPINFO("LOOP_RATE",  1, AP_Scheduler, _loop_rate_hz, SCHEDULER_DEFAULT_LOOP_RATE),
-
-    // @Param: OPTIONS
-    // @DisplayName: Scheduling options
-    // @Description: This controls optional aspects of the scheduler.
-    // @Bitmask: 0:Enable per-task perf info
-    // @User: Advanced
-    AP_GROUPINFO("OPTIONS",  2, AP_Scheduler, _options, 0),
-
-    AP_GROUPEND
-};
-
-// constructor
-AP_Scheduler::AP_Scheduler()
-{
-    
-}
+// Τα ticks είναι τα χρονικά βήματα (time steps) που χρησιμοποιεί ένας Scheduler για να μετράει τον χρόνο και να προγραμματίζει πότε θα εκτελεστεί μια εργασία.
+// Τα Singletons (Μοναδικά αντικείμενα) είναι ένα design pattern στον προγραμματισμό που εξασφαλίζει ότι από μια συγκεκριμένη κλάση θα υπάρχει μόνο ένα αντικείμενο (instance) σε ολόκληρο το πρόγραμμα.
 
 /*
- * Get the AP_Scheduler singleton
+ * Get the ASAT_Scheduler singleton
  */
-AP_Scheduler *AP_Scheduler::_singleton;
-AP_Scheduler *AP_Scheduler::get_singleton()
+
+ASAT_Scheduler& ASAT_Scheduler::get_singleton(Task* task_list,uint8_t count,uint32_t period_us)
+
 {
-    return _singleton;
+    static ASAT_Scheduler instance(task_list,count,period_us); // local static object
+    return instance;
 }
 
-const ASAT_Scheduler::Task AsatCopter::scheduler_tasks[] = {
-    // { συνάρτηση, συχνότητα_Hz, max_time_us }
-    SCHED_TASK(rc_loop,      100, 130),   // Ανάγνωση ASAT_SBusIn
-    SCHED_TASK(update_baro,   50, 200),   // Βαρόμετρο / Altitude
-    SCHED_TASK(one_hz_loop,    1, 100),   // LED / Telemetry / Checks
-};
-
 // initialise the scheduler
-void AP_Scheduler::init(const AP_Scheduler::Task *tasks, uint8_t num_tasks, uint32_t log_performance_bit)
+void ASAT_Scheduler::init(const AP_Scheduler::Task *tasks, uint8_t num_tasks, uint32_t log_performance_bit)
 {
-    
     // sanity check the task lists to ensure the priorities are
-    // never decrease
     uint8_t old = 0;
     for (uint8_t i=0; i<_num_common_tasks; i++) {
         if (_common_tasks[i].priority < old){
@@ -95,32 +54,47 @@ void AP_Scheduler::init(const AP_Scheduler::Task *tasks, uint8_t num_tasks, uint
     }
 }
 
+void ASAT_Scheduler::loop(uint32_t time_available_us, uint32_t (*micros_fn)()) {
+        // synolika exw available enan xrono me bash th base freq olwn twn leitoyrgiwn
+        uint32_t now = micros_fn();
+        for (uint8_t i=0; i<num_tasks; i++){
+           uint32_t dt = now - tasks[i].last_run_us;
+           if(dt>=tasks[i].interval_us &&  tasks[i].max_time_us <= time_available_us){
+                uint32_t start_time = micros_fn();
+
+                tasks[i].function(); // kanw to task
+                uint32_t elapsed = micros_fn() - start_time; // tosos xronos perase
+
+                tasks[i].last_run_us = micros_fn();
+
+                if (elapsed >= time_available_us) {
+                    break; // Τέλος διαθέσιμου χρόνου για αυτό το tick
+                }
+                time_available_us -= elapsed;
+                now = micros_fn();
+            }
+        } 
+    }
+
+
+uint16_t ASAT_Scheduler::get_loop_rate_hz() const {
+        return (loop_period_us > 0) ? (1000000UL / loop_period_us) : 400;
+}
+
 // one tick has passed
-void AP_Scheduler::tick(void)
+void ASAT_Scheduler::tick(void)
 {
     _tick_counter++;
     _tick_counter32++;
 }
-
-#if CONFIG_HAL_BOARD == HAL_BOARD_SITL
-/*
-  fill stack with NaN so we can catch use of uninitialised stack
-  variables in SITL
- */
-static void fill_nanf_stack(void)
-{
-    float v[1024];
-    fill_nanf(v, ARRAY_SIZE(v));
-}
-#endif
 
 /*
   run one tick
   this will run as many scheduler tasks as we can in the specified time
  */
 
-void AP_Scheduler::update_logging()
-{
+void ASAT_Scheduler::update_logging()
+{ /*
     if (debug_flags()) {
         perf_info.update_logging();
     }
@@ -135,6 +109,5 @@ void AP_Scheduler::update_logging()
         perf_info.free_task_info();
     } else if ((_options & uint8_t(Options::RECORD_TASK_INFO)) && !perf_info.has_task_info()) {
         perf_info.allocate_task_info(_num_tasks);
-    }
+    } */
 }
-ring packet

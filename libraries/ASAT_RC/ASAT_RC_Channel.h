@@ -51,4 +51,5 @@ class ASAT_RC_Channels {
 	 void normalize_channels(); // normalizes the channels to a range of 0 to 1.0
  public:
 	ASAT_RC_Channels(void);
+	void update();
 };

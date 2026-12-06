@@ -3,7 +3,7 @@
 #include <ASAT_AttitudeControl/ASAT_AttitudeControl.h>        // Attitude control library
 #include <ASAT_AttitudeControl/ASAT_PosControl.h>                   // Position control library
 
-#include <RC_Channel_Copter.h>          
+#include <ASAT_RC_Channel.h>          
 
 #include "ModeStabilize.cpp"
 
@@ -35,14 +35,16 @@ private:
     void loop();
 
     Parameters params;
+    
+    ASAT_RC_Channels rc_handler;
+    
+    ASAT_RC_Channel& channel_roll = rc_handler.get_roll_channel();
+    ASAT_RC_Channel& channel_yaw = rc_handler.get_yaw_channel();
+    ASAT_RC_Channel& channel_pitch = rc_handler.get_pitch_channel();
+    ASAT_RC_Channel& channel_throttle = rc_handler.get_throttle_channel();
 
-    RC_Channel *channel_roll;
-    RC_Channel *channel_yaw;
-    RC_Channel *channel_pitch;
-    RC_Channel* channel_throttle;
-
-    ASAT_AttitudeControl *attitude_control;
-    ASAT_PosControl *pos_control;
+    ASAT_AttitudeControl attitude_control;
+    ASAT_PosControl pos_control;
 
 	bool system_initialised = false;
 
