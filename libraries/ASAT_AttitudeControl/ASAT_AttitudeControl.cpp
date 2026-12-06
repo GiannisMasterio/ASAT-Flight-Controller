@@ -1,6 +1,7 @@
 #include "ASAT_AttitudeControl.h"
 
-ASAT_AttitudeControl::ASAT_AttitudeControl(): roll_pid(), pitch_pid(), yaw_pid()
+ASAT_AttitudeControl::ASAT_AttitudeControl(ASAT_AHRS& ahrs, ASAT_Motors& motors)
+        : _ahrs(ahrs), _motors(motors), roll_pid(), pitch_pid(), yaw_pid(), height_pid()
 {
     active_controllers[0] = &roll_pid;
     active_controllers[1] = &pitch_pid;
@@ -9,14 +10,12 @@ ASAT_AttitudeControl::ASAT_AttitudeControl(): roll_pid(), pitch_pid(), yaw_pid()
 }
 
 
-void ASAT_AttitudeControl :: reset_yaw_target_and_rate() {
+void ASAT_AttitudeControl::reset_yaw_target_and_rate() {
     this->target_yaw_rate_rads = 0;
 }
 
-void ASAT_AttitudeControl :: reset_active_controllers() {
-    for(uint8_t i = 0; i < 4; i++) {
-       active_controllers[i]->reset();
-    }
+void ASAT_AttitudeControl::reset_active_controllers() {
+    for (auto* controller : active_controllers) controller->reset();
 }
 
 void ASAT_AttitudeControl::set_angles_out(float target_roll_rad, float target_pitch_rad, float target_yaw_rate_rads, KatapodPID pid_controller[3], ASAT_AHRS ahrs, ASAT_Motors motors, float dt) {
@@ -31,13 +30,11 @@ void ASAT_AttitudeControl::set_angles_out(float target_roll_rad, float target_pi
         vel[i] = (current_angles[i] - prev_angles[i])/dt;
         prev_angles[i] = current_angles[i]; // we store the current angles to use them in the next iteration 
         control_angles[i] = active_controller[i]->update(target_angles[i], current_angles[i], vel[i], dt);
-        // control[i] = pid_controller[i].update(target[i], position[i], vel[i], dt); -- AYTO EIXE ARXIKA
     }        
     
     motors.set_roll(control_angles[0]);
     motors.set_pitch(control_angles[1]);
     motors.set_yaw(control_angles[2]);
-                        
 }
 
 void ASAT_AttitudeControl::set_throttle_out(float pilot_desired_throttle, float target_height, float dt) {

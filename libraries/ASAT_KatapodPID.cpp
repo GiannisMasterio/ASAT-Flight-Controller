@@ -2,7 +2,7 @@
 
 KatapodPID::KatapodPID() : total_error(0) {}
 
-double KatapodPID::update(double target, double position, double vel, double int_limit, double dt) {
+double KatapodPID::update(double target, double position, double vel, double dt) {
    
     double err = target - position;
 

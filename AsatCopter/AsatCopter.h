@@ -1,3 +1,5 @@
+#pragma once
+
 #include "Parameters.h"
 
 #include <ASAT_AttitudeControl/ASAT_AttitudeControl.h>        // Attitude control library
@@ -33,6 +35,14 @@ private:
     
     void setup();
     void loop();
+    
+    void fast_loop();
+    void read_rc();
+    void update_notify();
+    void update_battery();
+    void update_baro();
+    void read_AHRS();
+    void startup_INS_ground();
 
     Parameters params;
     
@@ -43,21 +53,21 @@ private:
     ASAT_RC_Channel& channel_pitch = rc_handler.get_pitch_channel();
     ASAT_RC_Channel& channel_throttle = rc_handler.get_throttle_channel();
 
-    ASAT_AttitudeControl attitude_control;
-    ASAT_PosControl pos_control;
-
 	bool system_initialised = false;
 
     // ayta einai ownerships ayths ths klashs
     // de theloyme genika na kanoyme heap allocations gia na mh dhmioyrghsoyme fragmentation se periptwsh poy de kanoyme delete
 
     ASAT_Scheduler scheduler;
-    ASAT_Motors    motors;
-    ASAT_SBusIn    sbus;
     ASAT_AHRS      ahrs;
+    ASAT_Motors    motors;
+    ASAT_AttitudeControl attitude_control{ahrs, motors}; 
+    ASAT_PosControl pos_control;
+    ASAT_SBusIn    sbus;
+    
     AP_Baro barometer;
     AP_GPS gps;
     AP_BattMonitor battery;
     AP_Notify notifier; 
-
+    ModeStabilize mode_stabilize{attitude_control, motors};
     };

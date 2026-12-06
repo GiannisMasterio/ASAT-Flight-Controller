@@ -15,8 +15,9 @@ static Task scheduler_tasks[] = {
      { []() { asatcopter.update_notify(); },   20000,  200,  0 },
 	 // 10 HZ -- BATTERY - BAROMETER
     { []() { asatcopter.update_battery(); },  100000, 300,  0 },
-    { []() { asatcopter.update_baro(); },     100000, 400,  0 },
-}
+    { []() { asatcopter.update_baro(); },     100000, 400,  0 }
+};
+
 AsatCopter::AsatCopter(void)
     : scheduler(scheduler_tasks, ARRAY_SIZE(scheduler_tasks), 2500)
 {}
@@ -48,7 +49,10 @@ void AsatCopter::loop() {
 }
 
 void AsatCopter::fast_loop() {
-	read_AHRS();
+    read_AHRS();                 // στάση
+    mode_stabilize.run();        // στόχοι από πιλότο
+    attitude_control.update();   // PID → roll/pitch/yaw/throttle - edw ginetai to motors.set()
+    motors.update();             // mixer + PWM
 }
 
 void AsatCopter::startup_INS_ground()
