@@ -5,22 +5,19 @@
 #include <math.h>
 
 
-ASAT_AttitudeControl::ASAT_AttitudeControl() {
-
-
+ASAT_AttitudeControl::ASAT_AttitudeControl(): pid_controller()
+{
+    active_controller = &pid_controller;
 }
 
 
-void ASAT_AttitudeControl::reset_yaw_target_and_rate(){
-
-
+void ASAT_AttitudeControl :: reset_yaw_target_and_rate(){
+             this->target_yaw_rate_rads = 0;
 
 }
 
-void ASAT_AttitudeControl::reset_active_controller(){
-
-
-    
+void ASAT_AttitudeControl :: reset_active_controller() {
+             active_controller->reset();
 }
 
 void ASAT_AttitudeControl::set_angles_out(float target_roll_rad, float target_pitch_rad, float target_yaw_rate_rads, KatapodPID pid_controller[3], ASAT_AHRS ahrs, ASAT_Motors motors, float dt) {
@@ -29,7 +26,6 @@ void ASAT_AttitudeControl::set_angles_out(float target_roll_rad, float target_pi
     float position[3];
     float vel[3];
     float control[3];
-    while(1) {
         position[0] = ahrs.roll;
         position[1] = ahrs.pitch;
         position[2] = ahrs.yaw;
@@ -45,7 +41,6 @@ void ASAT_AttitudeControl::set_angles_out(float target_roll_rad, float target_pi
         for (int i = 0; i < 3; i++) {
             prev_position[i] = position[i];
         }
-    }
 }
 
 void ASAT_AttitudeControl::set_throttle_out(float pilot_desired_throttle, float target_height, KatapodPID pid_controller, ASAT_AHRS ahrs, ASAT_Motors motors, float dt) {
@@ -54,12 +49,10 @@ void ASAT_AttitudeControl::set_throttle_out(float pilot_desired_throttle, float 
     float vel;
     float control;
     float throttle_compensated;
-    while(1) {
         height = ahrs.height;
         vel = (height - prev_height)/dt;
         control = pid_controller.update(target_height, height, vel, dt);
         throttle_compensated = pilot_desired_throttle / (cos(ahrs.roll) * cos(ahrs.pitch)) + control;
         motors.set_throttle(throttle_compensated);
         prev_height = height;
-    }
 }

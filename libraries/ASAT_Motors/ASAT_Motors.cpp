@@ -10,6 +10,8 @@ void ASAT_Motors::init() {
 	}
 	hal.rcout->set_freq(0x0F, 400);
 	set_armed(false);
+
+	output_min();
 }
 
 void ASAT_Motors::update() {
@@ -41,10 +43,8 @@ void ASAT_Motors::set_armed(bool armed) {
 }
 
 void ASAT_Motors::mix_quad_x() {
-	_motor_out[0] = (_throttle_in + _roll_in + _pitch_in + _yaw_in)/4; //FR
-	_motor_out[1] = (_throttle_in - _roll_in + _pitch_in - _yaw_in)/4; //FL
-    _motor_out[2] = (_throttle_in + _roll_in - _pitch_in - _yaw_in)/4; //BR
-    _motor_out[3] = (_throttle_in - _roll_in - _pitch_in + _yaw_in)/4; //BL
+
+// katapodhs
 }
 
 void ASAT_Motors::write_pwm() {
@@ -52,6 +52,15 @@ void ASAT_Motors::write_pwm() {
 	for (uint8_t i = 0; i < 4; i++) {
 		float pwm = map_float(_motor_out[i], 0.0f, 1.0f, PWM_MIN, PWM_MAX);
 		hal.rcout->write(i, pwm); // grafw sta logical channels 0 -3 ta pwm outputs pou exw ypologisei
+	}
+}
+
+void ASAT_Motors::output_min() { // i call this in setup of AsatCopter to properly initialize the esc
+
+	for (uint8_t i = 0; i < 4; i++) {
+		_motor_out[i] = 0.0f;
+		float pwm = map_float(_motor_out[i], 0.0f, 1.0f, PWM_MIN, PWM_MAX);
+		hal.rcout->write(i, pwm); 
 	}
 }
 

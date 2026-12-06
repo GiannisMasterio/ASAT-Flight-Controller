@@ -15,8 +15,7 @@ class ASAT_AHRS {
 
    public:
      float gyro_bias_x = 0.0f, gyro_bias_y = 0.0f, gyro_bias_z = 0.0f; // polwseis poy prokyptoyn apto arxiko calibration
-     
-     float roll = 0.0f, pitch = 0.0f, yaw = 0.0f;
+    
      
      bool ahrs_calibrate_gyro();
      void ahrs_init();
@@ -24,6 +23,7 @@ class ASAT_AHRS {
      void update();
 
    private:
+   float roll = 0.0f, pitch = 0.0f, yaw = 0.0f;
 	uint32_t last_update_us = 0;
 
 }

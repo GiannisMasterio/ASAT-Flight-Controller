@@ -12,6 +12,5 @@ void Mode::get_pilot_desired_lean_angles_rad(float& roll_out_rad, float& pitch_o
 
 float Mode::get_pilot_desired_throttle() const
 {
-    // Είναι ήδη στο [0.0, 1.0]
     return rc_channels.get_throttle_channel().get_normalized_value();
 }

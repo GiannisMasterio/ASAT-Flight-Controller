@@ -3,6 +3,8 @@
 #include <AP_HAL/AP_HAL.h>
 #include <AP_Math/AP_Math.h>
 
+#include "ASAT_AttitudeControl.h"
+
 extern const AP_HAL::HAL& hal;
 
 #define PWM_MIN 1130
@@ -41,6 +43,4 @@ private:
 
 	static constexpr float SPIN_ARM = 0.05f; // αυτο το ποσοστό είναι το ελάχιστο που χρειάζεται για να ξεκινήσει να γυρίζει η προπέλα
     static constexpr float SPIN_MIN = 0.10f; // αυτό είναι το ελάχιστο ποσοστό που θα στείλω στους κινητήρες όταν είμαι armed αλλά δεν έχω throttle
-};
-    
 };
