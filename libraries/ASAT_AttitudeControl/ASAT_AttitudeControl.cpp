@@ -37,7 +37,7 @@ void ASAT_AttitudeControl::set_angles_out(double target_roll_rad, double target_
     motors.set_yaw(control_angles[2]);
 }
 
-void ASAT_AttitudeControl::set_throttle_out(float pilot_desired_throttle, float target_height, float dt) {
+void ASAT_AttitudeControl::set_throttle_out(double pilot_desired_throttle, double target_height, double dt) {
 
     double current_roll = current_angles[0];
     double current_pitch = current_angles[1];
