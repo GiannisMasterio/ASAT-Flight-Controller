@@ -18,7 +18,7 @@ void ASAT_AttitudeControl::reset_active_controllers() {
     for (auto* controller : active_controllers) controller->reset();
 }
 
-void ASAT_AttitudeControl::set_angles_out(double target_roll_rad, double target_pitch_rad, double target_yaw_rate_rads, ASAT_AHRS ahrs, ASAT_Motors motors, double dt) {
+void ASAT_AttitudeControl::set_angles_out(double target_roll_rad, double target_pitch_rad, double target_yaw_rate_rads, double dt) {
     
     double target_angles[3] = {target_roll_rad, target_pitch_rad, target_yaw_rate_rads};
     
