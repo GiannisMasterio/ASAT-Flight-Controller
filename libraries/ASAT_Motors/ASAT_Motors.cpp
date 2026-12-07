@@ -65,13 +65,13 @@ void ASAT_Motors::output_min() { // i call this in setup of AsatCopter to proper
 	}
 }
 
-void ASAT_Motors::set_roll(float roll) { _roll_in = roll; }
+void ASAT_Motors::set_roll(double roll) { _roll_in = roll; }
 
-void ASAT_Motors::set_pitch(float pitch) { _pitch_in = pitch; }
+void ASAT_Motors::set_pitch(double pitch) { _pitch_in = pitch; }
 
-void ASAT_Motors::set_yaw(float yaw) { _yaw_in = yaw; }
+void ASAT_Motors::set_yaw(double yaw) { _yaw_in = yaw; }
 
-void ASAT_Motors::set_throttle(float throttle) { _throttle_in = throttle; }
+void ASAT_Motors::set_throttle(double throttle) { _throttle_in = throttle; }
 
 MotorState ASAT_Motors::get_motor_state(void) const {
 	return _motor_state;
