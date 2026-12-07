@@ -27,10 +27,10 @@ public:
 	void set_armed(bool armed);
 	MotorState get_motor_state(void) const;
 
-    void set_roll(float roll);
-    void set_pitch(float pitch);
-    void set_yaw(float yaw);
-    void set_throttle(float throttle);
+    void set_roll(double roll);
+    void set_pitch(double pitch);
+    void set_yaw(double yaw);
+    void set_throttle(double throttle);
 
 private:
     void mix_quad_x();
@@ -39,12 +39,12 @@ private:
     bool _armed = false;
     MotorState _motor_state = MotorState::SHUT_DOWN;
 
-    float _roll_in = 0.0f;
-    float _pitch_in = 0.0f;
-    float _yaw_in = 0.0f;
-    float _throttle_in = 0.0f;
+    double _roll_in = 0.0f;
+    double _pitch_in = 0.0f;
+    double _yaw_in = 0.0f;
+    double _throttle_in = 0.0f;
 
-    float _motor_out[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    double _motor_out[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 	static constexpr float SPIN_ARM = 0.05f; // αυτο το ποσοστό είναι το ελάχιστο που χρειάζεται για να ξεκινήσει να γυρίζει η προπέλα
     static constexpr float SPIN_MIN = 0.10f; // αυτό είναι το ελάχιστο ποσοστό που θα στείλω στους κινητήρες όταν είμαι armed αλλά δεν έχω throttle
