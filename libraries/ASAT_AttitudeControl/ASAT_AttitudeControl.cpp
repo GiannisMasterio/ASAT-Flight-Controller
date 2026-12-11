@@ -18,9 +18,9 @@ void ASAT_AttitudeControl::reset_active_controllers() {
     for (auto* controller : active_controllers) controller->reset();
 }
 
-void ASAT_AttitudeControl::set_angles_out(float target_roll_rad, float target_pitch_rad, float target_yaw_rate_rads, KatapodPID pid_controller[3], ASAT_AHRS ahrs, ASAT_Motors motors, float dt) {
+void ASAT_AttitudeControl::set_angles_out(double target_roll_rad, double target_pitch_rad, double target_yaw_rate_rads, double dt) {
     
-    float target_angles[3] = {target_roll_rad, target_pitch_rad, target_yaw_rate_rads};
+    double target_angles[3] = {target_roll_rad, target_pitch_rad, target_yaw_rate_rads};
     
     current_angles[0] = ahrs.get_roll();
     current_angles[1] = ahrs.get_pitch();
@@ -37,16 +37,16 @@ void ASAT_AttitudeControl::set_angles_out(float target_roll_rad, float target_pi
     motors.set_yaw(control_angles[2]);
 }
 
-void ASAT_AttitudeControl::set_throttle_out(float pilot_desired_throttle, float target_height, float dt) {
+void ASAT_AttitudeControl::set_throttle_out(double pilot_desired_throttle, double target_height, double dt) {
 
-    float current_roll = current_angles[0];
-    float current_pitch = current_angles[1];
+    double current_roll = current_angles[0];
+    double current_pitch = current_angles[1];
      
-    float height = altitude_handler.get_current_height(); // height will not be include in AHRS
+    double height = altitude_handler.get_current_height(); // height will not be include in AHRS
 
-    float vel = (height - prev_height)/dt;
-    float altitude_throttle_correction = active_controllers[3]->update(target_height, height, vel, dt);
-    float throttle_compensated = pilot_desired_throttle / (cos(current_roll) * cos(current_pitch)) + altitude_throttle_correction;
+    double vel = (height - prev_height)/dt;
+    double altitude_throttle_correction = active_controllers[3]->update(target_height, height, vel, dt);
+    double throttle_compensated = (pilot_desired_throttle + altitude_throttle_correction) / (cos(current_roll) * cos(current_pitch));
     motors.set_throttle(throttle_compensated); // τελικό throttle command μετά τις διορθώσεις
     prev_height = height;
 }
