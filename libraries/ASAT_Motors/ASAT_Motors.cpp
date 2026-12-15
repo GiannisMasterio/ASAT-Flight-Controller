@@ -41,12 +41,61 @@ void ASAT_Motors::set_armed(bool armed) {
 }
 
 void ASAT_Motors::mix_quad_x() {
+    double available_range = max_out - min_out;
 
-	_motor_out[0] = (_throttle_in + _roll_in + _pitch_in + _yaw_in)/4; //FR
-	_motor_out[1] = (_throttle_in - _roll_in + _pitch_in - _yaw_in)/4; //FL
-	_motor_out[2] = (_throttle_in + _roll_in - _pitch_in - _yaw_in)/4; //BR
-	_motor_out[3] = (_throttle_in - _roll_in - _pitch_in + _yaw_in)/4; //BL
+    double t = _throttle_in / 4.0;
+    double r = _roll_in     / 4.0;
+    double p = _pitch_in    / 4.0;
+    double y = _yaw_in      / 4.0;
+
+    double moment[4] = {
+        +r + p + y, // FR
+        -r + p - y, // FL
+        +r - p - y, // BR
+        -r - p + y  // BL
+    };
+
+    double mom_min = moment[0];
+    double mom_max = moment[0];
+
+    for (int i = 1; i < 4; i++) {
+        if (moment[i] > mom_max) {
+            mom_max = moment[i];
+        }
+        if (moment[i] < mom_min) {
+            mom_min = moment[i];
+        }
+    }
+    double spread  = mom_max - mom_min;
+
+    // 1. Αν το άνοιγμα των ροπών ξεπερνά το διαθέσιμο εύρος των κινητήρων,
+    //    κλιμακώνουμε συμμετρικά όλες τις ροπές (r, p, y) με k < 1.0
+    double k = 1.0;
+    if (spread > available_range && spread > 1e-9) {
+        k = available_range / spread;
+    }
+
+    // Υπολογίζουμε τα άκρα των κινητήρων μετά την κλιμάκωση των ροπών
+    double m_min = t + k * mom_min;
+    double m_max = t + k * mom_max;
+
+    // 2. Μετατοπίζουμε το κοινό throttle ώστε το [m_min, m_max] να μπει στο [min_out, max_out]
+    double shift = 0.0;
+    if (m_max > max_out) {
+        shift = max_out - m_max;
+    } else if (m_min < min_out) {
+        shift = min_out - m_min;
+    }
+
+    // 3. Τελική έξοδος κινητήρων + αυστηρό clamp ασφαλείας
+    for (int i = 0; i < 4; i++) {
+        double val = t + shift + k * moment[i];
+        if (val > max_out) val = max_out;
+        if (val < min_out) val = min_out;
+        _motor_out[i] = val;
+    }
 }
+
 
 void ASAT_Motors::write_pwm() {
 
