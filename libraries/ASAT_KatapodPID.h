@@ -13,6 +13,8 @@ private:
 
 	double output_max;
 	double output_min;
+	double max_i_term;
+	double min_i_term;
 
     void reset() override { total_error = 0; }
 };
