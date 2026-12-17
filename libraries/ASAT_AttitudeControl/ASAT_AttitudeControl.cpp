@@ -46,7 +46,12 @@ void ASAT_AttitudeControl::set_throttle_out(double pilot_desired_throttle, doubl
 
     double vel = (height - prev_height)/dt;
     double altitude_throttle_correction = active_controllers[3]->update(target_height, height, vel, dt);
-    double throttle_compensated = (pilot_desired_throttle + altitude_throttle_correction) / (cos(current_roll) * cos(current_pitch));
+    double throttle_compensated;
+    if (cos(current_roll) * cos(current_pitch) >= 0.5) { // Αν έχει μεγάλη κλίση φροντίζουμε να μην αυξηθεί υπερβολικά το throttle
+            throttle_compensated = (pilot_desired_throttle + altitude_throttle_correction) / (cos(current_roll) * cos(current_pitch));
+    } else {
+            throttle_compensated = (pilot_desired_throttle + altitude_throttle_correction) / 0.5);
+    }
     motors.set_throttle(throttle_compensated); // τελικό throttle command μετά τις διορθώσεις
     prev_height = height;
 }
