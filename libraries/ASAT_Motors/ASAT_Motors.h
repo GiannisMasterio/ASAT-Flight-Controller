@@ -33,6 +33,8 @@ public:
     void set_throttle(double throttle);
 
 private:
+	double max_out;
+	double min_out;
     void mix_quad_x();
     void write_pwm();
 

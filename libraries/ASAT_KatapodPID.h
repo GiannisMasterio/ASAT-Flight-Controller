@@ -2,7 +2,7 @@
 
 class KatapodPID: public GenericController {
 public:
-    KatapodPID(double output_max, double output_min);
+    KatapodPID(double output_max, double output_min, double max_i_term, double min_i_term);
     double update(double target, double position, double vel, double dt) override;
 private:
     double total_error;
@@ -13,6 +13,8 @@ private:
 
 	double output_max;
 	double output_min;
+	double max_i_term;
+	double min_i_term;
 
     void reset() override { total_error = 0; }
 };
