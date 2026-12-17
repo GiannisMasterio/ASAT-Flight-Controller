@@ -12,7 +12,7 @@ public:
     void update(void);
 
 private:
-    void sbus_decode(uint8_t* sbus_data_buffer);
+    bool sbus_decode(uint8_t* sbus_data_buffer);
     void convert_to_pwm(uint16_t* channels, uint32_t* pwm);
 	void fill_rc_channels(uint32_t* pwm);
 

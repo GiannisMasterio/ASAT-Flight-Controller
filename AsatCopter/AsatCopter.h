@@ -54,6 +54,9 @@ private:
     ASAT_RC_Channel& channel_throttle = rc_handler.get_throttle_channel();
 
 	bool system_initialised = false;
+    bool rc_failsafe = true;          // Ξεκινάμε σε failsafe μέχρι να έρθει το 1ο έγκυρο πακέτο SBUS
+    uint32_t last_rc_update_ms = 0;   // Πότε ήρθε το τελευταίο έγκυρο πακέτο SBUS
+    uint32_t RC_WAIT_TIME = 500;
 
     // ayta einai ownerships ayths ths klashs
     // de theloyme genika na kanoyme heap allocations gia na mh dhmioyrghsoyme fragmentation se periptwsh poy de kanoyme delete

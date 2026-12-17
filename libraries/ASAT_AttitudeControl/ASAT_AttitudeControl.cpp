@@ -18,7 +18,7 @@ void ASAT_AttitudeControl::reset_active_controllers() {
     for (auto* controller : active_controllers) controller->reset();
 }
 
-void ASAT_AttitudeControl::set_angles_out(float target_roll_rad, float target_pitch_rad, float target_yaw_rate_rads, KatapodPID pid_controller[3], ASAT_AHRS ahrs, ASAT_Motors motors, double dt) {
+void ASAT_AttitudeControl::set_angles_out(double target_roll_rad, double target_pitch_rad, double target_yaw_rate_rads, double dt) {
     
     double target_angles[3] = {target_roll_rad, target_pitch_rad, target_yaw_rate_rads};
     
@@ -37,7 +37,7 @@ void ASAT_AttitudeControl::set_angles_out(float target_roll_rad, float target_pi
     motors.set_yaw(control_angles[2]);
 }
 
-void ASAT_AttitudeControl::set_throttle_out(float pilot_desired_throttle, float target_height, float dt) {
+void ASAT_AttitudeControl::set_throttle_out(double pilot_desired_throttle, double target_height, double dt) {
 
     double current_roll = current_angles[0];
     double current_pitch = current_angles[1];

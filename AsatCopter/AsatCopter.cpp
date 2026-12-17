@@ -50,6 +50,7 @@ void AsatCopter::loop() {
 
 void AsatCopter::fast_loop() {
     read_AHRS();                 // στάση
+
     mode_stabilize.run();        // στόχοι από πιλότο
     attitude_control.update();   // PID → roll/pitch/yaw/throttle - edw ginetai to motors.set()
     motors.update();             // mixer + PWM
@@ -68,8 +69,20 @@ void AsatCopter::read_AHRS(void)
 }
 
 void AsatCopter::read_rc()
-{
-	sbus.update();
+{   
+	uint32_t now_ms = AP_HAL::millis();
+
+	if (sbus.update()) {
+		last_rc_update_ms = now_ms;
+		rc_failsafe = sbus.is_failsafe();
+    }
+
+	if (now_ms - last_rc_update_ms > RC_WAIT_TIME) {
+		rc_failsafe = true;
+	}
+
+	update_arming();
+	
 }
 
 void AsatCopter::update_notify()
@@ -85,6 +98,16 @@ void AsatCopter::update_battery()
 void AsatCopter::update_baro()
 {
 	barometer.update();
+}
+
+void AsatCopter::update_arming()
+
+    uint16_t throttle_pwm = sbus.get_channel(2); // Κανάλι 3 (Throttle)
+    uint16_t arm_switch_pwm = sbus.get_channel(4); // Κανάλι 5 (Διακόπτης Arm)
+
+    bool arm_switch_on = (arm_sw_pwm > 1700);
+    bool throttle_low = (throttle_pwm < 1050);
+
 }
 
 AP_HAL_MAIN_CALLBACKS(&asatcopter); 

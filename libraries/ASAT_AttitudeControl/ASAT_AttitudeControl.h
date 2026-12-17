@@ -8,15 +8,15 @@
 
 class ASAT_AttitudeControl {
 
-    ASAT_AttitudeControl();
+    ASAT_AttitudeControl(ASAT_AHRS& ahrs, ASAT_Motors& motors);
     
 public:
 
     void reset_yaw_target_and_rate();
     void reset_active_controllers();
 
-    void set_angles_out(float target_roll_rad, float target_pitch_rad, float target_yaw_rate_rads);
-    void set_throttle_out(float pilot_desired_throttle);
+    void set_angles_out(double target_roll_rad, double target_pitch_rad, double target_yaw_rate_rads, double dt);
+    void set_throttle_out(double pilot_desired_throttle, double target_height, double dt);
 
     GenericController* active_controllers[4] = {nullptr};
     KatapodPID roll_pid;
@@ -28,9 +28,9 @@ private:
     ASAT_Motors& motors;
     ASAT_Altitude& altitude_handler;
 
-    float prev_angles[3] = {ahrs.get_roll(), ahrs.get_pitch(), ahrs.get_yaw()};
-    float vel[3] = {0.0, 0.0, 0.0};
-    float control_angles[3] = {0.0, 0.0, 0.0}; // Roll, Pitch, Yaw respectively
-    float current_angles[3] = {0.0, 0.0, 0.0};
-    float prev_height = 0.0f;
+    double prev_angles[3] = {ahrs.get_roll(), ahrs.get_pitch(), ahrs.get_yaw()};
+    double vel[3] = {0.0, 0.0, 0.0};
+    double control_angles[3] = {0.0, 0.0, 0.0}; // Roll, Pitch, Yaw respectively
+    double current_angles[3] = {0.0, 0.0, 0.0};
+    double prev_height = 0.0f;
 };

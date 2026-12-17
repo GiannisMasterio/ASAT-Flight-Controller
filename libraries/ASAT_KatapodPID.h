@@ -2,7 +2,7 @@
 
 class KatapodPID: public GenericController {
 public:
-    KatapodPID();
+    KatapodPID(double output_max, double output_min);
     double update(double target, double position, double vel, double dt) override;
 private:
     double total_error;
@@ -11,7 +11,8 @@ private:
     double Ki = 0; // default integral gain
     double Kd = 0; // default derivative gain
 
-	double int_limit = 1.0; // default integral limit
+	double output_max;
+	double output_min;
 
     void reset() override { total_error = 0; }
 };

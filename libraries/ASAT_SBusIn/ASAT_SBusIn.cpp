@@ -4,7 +4,7 @@
 #define START_BYTE_HEX 0x0F
 #define SBUS_FRAME_GAP_US 3000
 
-void ASAT_SBusIn::sbus_decode(uint8_t *sbusDataBuffer) {
+bool ASAT_SBusIn::sbus_decode(uint8_t *sbusDataBuffer) {
    
     uint8_t endByte = sbusDataBuffer[24];
 
