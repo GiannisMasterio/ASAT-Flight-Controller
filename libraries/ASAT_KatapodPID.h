@@ -1,9 +1,11 @@
 #include "ASAT_AutoControl.h"
 
 class KatapodPID: public GenericController {
+
 public:
     KatapodPID(double output_max, double output_min, double max_i_term, double min_i_term);
     double update(double target, double position, double vel, double dt) override;
+
 private:
     double total_error;
 

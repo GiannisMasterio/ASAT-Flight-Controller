@@ -4,7 +4,11 @@
 #define START_BYTE_HEX 0x0F
 #define SBUS_FRAME_GAP_US 3000
 
-bool ASAT_SBusIn::sbus_decode(uint8_t *sbusDataBuffer) {
+void ASAT_SBusIn::init(uint8_t* sbusDataBuffer) {
+
+}
+
+bool ASAT_SBusIn::decode(uint8_t *sbusDataBuffer) {
    
     uint8_t endByte = sbusDataBuffer[24];
 
@@ -60,7 +64,7 @@ void ASAT_SBusIn::update()
         if (byteIndex == SBUS_BYTE_SIZE)
         {
             byteIndex = 0;
-            sbus_decode(sbusDataBuffer); // decode sbus data from the buffer and store it in the channels array
+            decode(sbusDataBuffer); // decode sbus data from the buffer and store it in the channels array
             convert_to_pwm(channels, pwm);
 			fill_rc_channels(pwm); // fill the rc_channels with the pwm values
         }
