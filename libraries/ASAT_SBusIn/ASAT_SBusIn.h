@@ -6,23 +6,28 @@
 #define SBUS_CHANNELS 16
 #define PWM_SIZE 16
 
+typedef uint8_t u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef int32_t int32;
+
 class ASAT_SBusIn {
 
 public:
-    void init(void);
+    void init(u8* sbusDataBuffer);
     void update(void);
 
 private:
-    bool decode(uint8_t* sbus_data_buffer);
-    void convert_to_pwm(uint16_t* channels, uint32_t* pwm);
-	void fill_rc_channels(uint32_t* pwm);
+    bool decode(u8* sbus_data_buffer);
+    void convert_to_pwm(u16* channels, u32* pwm);
+	void fill_rc_channels(u32* pwm);
 
-    uint8_t sbusDataBuffer[SBUS_BYTE_SIZE];
-    uint16_t channels[SBUS_CHANNELS];
-    uint8_t byteIndex = 0;
+    u8 sbusDataBuffer[SBUS_BYTE_SIZE];
+    u16 channels[SBUS_CHANNELS];
+    u8 byteIndex = 0;
 
-    uint16_t channels[SBUS_CHANNELS];
-    uint32_t pwm[PWM_SIZE];
+    u16 channels[SBUS_CHANNELS];
+    u32 pwm[PWM_SIZE];
 
 	bool frame_lost = false;
 	bool faisafe = false;

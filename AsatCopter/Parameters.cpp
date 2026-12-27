@@ -1,6 +1,7 @@
 #include "AsatCopter.h"
 
 const AP_Param::Info AsatCopter::var_info[] = {
+
     // --- 1. Γενικά / Σύστημα ---
     GSCALAR(format_version,   "ASAT_FMT_VER",    0),
     GSCALAR(loop_rate_hz,     "ASAT_LOOP_HZ",    400),
