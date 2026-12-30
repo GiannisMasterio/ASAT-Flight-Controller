@@ -100,8 +100,7 @@ void AsatCopter::update_baro()
 	barometer.update();
 }
 
-void AsatCopter::update_arming()
-
+void AsatCopter::update_arming(){
     uint16_t throttle_pwm = sbus.get_channel(2); // Κανάλι 3 (Throttle)
     uint16_t arm_switch_pwm = sbus.get_channel(4); // Κανάλι 5 (Διακόπτης Arm)
 

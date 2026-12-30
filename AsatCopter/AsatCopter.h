@@ -7,7 +7,7 @@
 
 #include <ASAT_RC_Channel.h>          
 
-#include "ModeStabilize.cpp"
+#include "ModeStabilize.h"
 
 #include "ASAT_Scheduler.h"
 #include <AP_HAL/AP_HAL.h>

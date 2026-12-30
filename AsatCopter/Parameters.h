@@ -9,6 +9,7 @@
 class Parameters {
 public:
     enum {
+<<<<<<< Updated upstream
         k_format_version = 1,
     };
 
@@ -170,4 +171,25 @@ public:
     AP_Int16 fs_batt_ms;
 
     Parameters() {}
+=======
+        k_param_PID_ROLL_P  = 1,
+        k_param_PID_PITCH_P = 2,
+        k_param_PID_YAW_P   = 3,
+        k_param_PID_ROLL_I  = 4,
+        k_param_PID_PITCH_I = 5,
+        k_param_PID_YAW_I   = 6,
+        k_param_battery     = 7,
+        k_param_ins         = 8,
+        k_param_barometer   = 9
+    };
+
+    AP_Float PID_ROLL_P;
+    AP_Float PID_PITCH_P;
+    AP_Float PID_YAW_P;
+    AP_Float PID_ROLL_I;
+    AP_Float PID_PITCH_I;
+    AP_Float PID_YAW_I;
+
+    Parameters();
+>>>>>>> Stashed changes
 };

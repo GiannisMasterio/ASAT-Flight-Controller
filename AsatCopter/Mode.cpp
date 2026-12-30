@@ -14,3 +14,9 @@ float Mode::get_pilot_desired_throttle() const
 {
     return rc_channels.get_throttle_channel().get_normalized_value();
 }
+
+float Mode::get_pilot_desired_yaw_rate_rads() const
+{
+    float yaw_norm = (rc_channels.get_yaw_channel().get_normalized_value() - 0.5f) * 2.0f;
+    return yaw_norm * attitude_control.yaw_rate_max_rads(); // ή όποια σταθερά/getter έχεις
+}

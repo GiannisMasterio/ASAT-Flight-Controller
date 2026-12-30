@@ -41,5 +41,3 @@ private:
 
     ASAT_RC_Channels& rc_channels; // Instance of ASAT_RC_Channels to hold the RC channel data
 };
-
-}
