@@ -11,6 +11,14 @@ typedef int32_t int32;
 
 void ASAT_SBusIn::init(u8* sbusDataBuffer) {
 
+    sbus1_uart = serial_manager.find_serial(AP_SerialManager::SerialProtocol_RCIN, 0);
+    if (sbus1_uart == nullptr) {
+        return;
+    }
+    sbus1_uart->begin(SBUS_BAUD_RATE);
+    sbus1_uart->configure_parity(2); // Even parity
+    sbus1_uart->set_stop_bits(2);
+    sbus1_uart->set_options(sbus1_uart->get_options() | AP_HAL::UARTDriver::OPTION_RXINV);
 }
 
 bool ASAT_SBusIn::decode(u8 *sbusDataBuffer) {

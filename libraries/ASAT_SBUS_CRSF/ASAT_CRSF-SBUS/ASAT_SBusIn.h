@@ -14,7 +14,7 @@ typedef int32_t int32;
 class ASAT_SBusIn {
 
 public:
-    void init(u8* sbusDataBuffer);
+    void init();
     void update(void);
 
 private:
@@ -35,6 +35,3 @@ private:
 	ASAT_RC_Channels& rc_channels; // Instance of ASAT_RC_Channels to hold the RC channel data
     AP_SerialManager serial_manager;
 };
-
-
-}

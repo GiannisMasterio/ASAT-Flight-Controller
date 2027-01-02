@@ -46,5 +46,5 @@ void KatapodPID::sync_to_output(double desired_output, double target, double pos
         total_error = 0.0;
     }
 
-    last_output_ = target_out;
+    last_output = target_out;
 }

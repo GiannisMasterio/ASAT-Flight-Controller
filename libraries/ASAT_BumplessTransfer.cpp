@@ -8,10 +8,8 @@ void set_manual_angles(double roll_cmd, double pitch_cmd, double yaw_cmd) {
         manual_angles_[2] = yaw_cmd;
 }
 
-void set_mode(FlightMode new_mode,
-                                    double target_angles[3],
-                                    double target_height,
-                                    double dt) {
+void set_mode(FlightMode new_mode, double target_angles[3],double target_height,double dt) {
+                                    
     if (new_mode == flight_mode_) {
         return;
     }

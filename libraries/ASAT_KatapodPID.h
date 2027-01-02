@@ -10,7 +10,7 @@ public:
 private:
     double total_error;
 
-    double Kp = 0.15; // default proportional gain
+    double Kp = 0.28; // default proportional gain
     double Ki = 0; // default integral gain
     double Kd = 0; // default derivative gain
 

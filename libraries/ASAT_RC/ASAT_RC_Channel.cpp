@@ -24,6 +24,13 @@ ASAT_RC_Channel& ASAT_RC_Channels::get_throttle_channel() {
 	return this->throttle_channel;
 }
 
+ASAT_RC_Channel& get_mode_channel(){
+    return this->mode_channel;
+}
+
+ASAT_RC_Channel& get_takeoff_channel(){
+    return this->takeoff_channel;
+}
 
 void ASAT_RC_Channels::normalize_channels() {
 	// Normalize the channels to a range of 0 to 1.0

@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include "Mode.h"
 
+class ASAT_RC_Channel;
+
 typedef uint8_t u8;
 typedef uint16_t u16;
 typedef uint32_t u32;
@@ -25,8 +27,8 @@ enum class AutoPilotState : u8 { // swzw xwro me to u8
 // analoga to mode tha stelnw diaforetika ta outputs
 
 struct CopterState {
-    float pos_n, pos_e, alt_m;    // HomePosition - dld apo to systhma anaforas toy poy ksekinaw
-    float vel_n, vel_e, vel_d;    // Ταχύτητα σε m/s - 3 συνιστωσες
+    float pos_north, pos_east, alt_meters;    // HomePosition - dld apo to systhma anaforas toy poy ksekinaw
+    float vel_north, vel_east, vel_down;    // Ταχύτητα σε m/s - 3 συνιστωσες
     float yaw_rad;               
     bool  gps_healthy; 
     bool  rc_healthy;
@@ -48,7 +50,7 @@ struct ControlTarget{
     float target_desired_throttle;
 };
 
-class ASAT_AutoPilot(){
+class ASAT_AutoPilot: public Mode{
 
 public:
     void init();
@@ -59,10 +61,28 @@ public:
     void start_mission();
     
 private:
+    static constexpr int WAYPOINT_MAX_COUNT = 5;  // o compiler prepei apo prin na kserei gia na desmeysei
+    Waypoint waypoints[WAYPOINT_MAX_COUNT];
+    double home_lat_deg = 0.0;
+    double home_lon_deg = 0.0;
+    float  home_alt_m   = 0.0f;
+    double cos_home_lat = 1.0; 
+    bool   home_set     = false;
+    
+    ASAT_RC_Channels& rc_handler;
 
-AutopilotState autopilot_state = AutopilotState::IDLE; // ksekinaw me katastash anamonhs
-ControlTarget target_ctrl{0.0f, 0.0f, 0.0f, 0.0f};
+    AutoPilotState autopilot_state = AutoPilotState::IDLE; // ksekinaw me katastash anamonhs
+    CopterState copter_state; 
+    ControlTarget target_ctrl{0.0f, 0.0f, 0.0f, 0.0f};
+    
+    ControlTarget handle_takeoff(const CopterState& state, float dt);
+    ControlTarget handle_navigation(const CopterState& state, float dt);
+    ControlTarget handle_loiter(const CopterState& state, float dt);
+    ControlTarget handle_rtl(const CopterState& state, float dt);
+    ControlTarget handle_airland(const CopterState& state, float dt);
+    ControlTarget handle_land(const CopterState& state, float dt);
 
-
+    void compute_position_control(const CopterState& state, float target_north, float target_east, float dt, ControlTarget& out);
+                                  
 }
 

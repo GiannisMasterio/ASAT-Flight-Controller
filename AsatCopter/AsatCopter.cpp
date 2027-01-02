@@ -23,7 +23,8 @@ AsatCopter::AsatCopter(void)
 {}
 
 void AsatCopter::setup(void) {
-    
+    AP_Param::load_all();
+
 	motors.init(); // στελνω MIN THROTTLE
 
 	scheduler.init(); // prepei o scheduler na exei mia init kai mia loop
@@ -37,7 +38,7 @@ void AsatCopter::setup(void) {
 	barometer.init(); // initialise barometer
 	barometer.calibrate(); 
     
-	sbus.init();
+	rc_handler.init();
     
 	notifier.init();
 
@@ -54,6 +55,17 @@ void AsatCopter::fast_loop() {
     mode_stabilize.run();        // στόχοι από πιλότο
     attitude_control.update();   // PID → roll/pitch/yaw/throttle - edw ginetai to motors.set()
     motors.update();             // mixer + PWM
+    
+	rc_handler.update();
+
+	SwitchPos mode_switch = rc_handler.get_mode_channel().get_switch_pos();
+
+	if (sw == SwitchPos::HIGH) {
+		// Είσαι σε AUTO mode
+	} else {
+		// Είσαι σε MANUAL (Stabilize) mode
+	}
+	
 }
 
 void AsatCopter::startup_INS_ground()
